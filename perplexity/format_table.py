@@ -18,10 +18,10 @@ def format(table_latex):
         value = raw_value 
         log_value = math.log(value - offset) / math.log(max_v)
         normalized_value = min(max(log_value, 0), 1)
-
-        r = 0x99 / 255
-        g = 0xcc / 255
-        b = 0xcc / 255
+        #4c96c9
+        r = 0x4c / 255
+        g = 0x96 / 255
+        b = 0xc9 / 255
 
         r = lerp(1.0, r, normalized_value)
         g = lerp(1.0, g, normalized_value)
