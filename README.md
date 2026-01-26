@@ -4,5 +4,7 @@ Der Vortrag bezieht sich auf das Paper "Investigating Hallucinations in Pruned L
 
 Einige Tabellen und Grafiken waren nicht zufriedenstellend, weshalb ich visuelle Änderungen vorgenommen habe.
 
+Außerdem habe ich Berechnungen geprüft, die im Paper nicht gezeigt werden.
+
 ## Inhalte
-Dieses Repository enthält alle relevanten Dateien, um im Vortrag verwendete auf Basis des Papers eigens erstellte Grafiken nachzuvollziehen.
+Dieses Repository enthält alle relevanten Dateien, um die mithilfe von Code generierten Zusatzinhalte aus dem Vortrag nachzuvollziehen.
