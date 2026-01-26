@@ -67,5 +67,6 @@ if __name__ == "__main__":
     avg = avg \
         .groupby(['Model'])['Value'] \
         .mean() \
+        .sort_values(ascending=False) \
         .reset_index()
     print(avg)
