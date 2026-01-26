@@ -18,10 +18,6 @@ def read_hrr_from_table(table_path: Path) -> pd.DataFrame:
         for c in next(lines).split("\\\\")[0].split("&")
         if "2:4" in c or "50\\%" in c
     ]
-    
-    print(models)
-    print(pruning_methods)
-    print(pruning_patterns)
 
     records = []
 
