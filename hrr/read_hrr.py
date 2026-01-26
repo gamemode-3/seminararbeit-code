@@ -42,7 +42,6 @@ def read_hrr_from_table(table_path: Path) -> pd.DataFrame:
         for i, c in enumerate(cells):
             value = re.findall(r"[0-9]+\.[0-9]+", c)[0]
             if value == None:
-                print(f"WARNING: invalid value: {c}")
                 break
             value = float(value)
             record = {
