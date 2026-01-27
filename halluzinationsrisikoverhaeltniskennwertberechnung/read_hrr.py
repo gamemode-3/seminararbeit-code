@@ -61,12 +61,29 @@ if __name__ == "__main__":
     # table-hrr-fmt.tex Formattiert mit latexindent, manuell angepasst
     file_path = script_path / "table-hrr-fmt.tex" 
     df = read_hrr_from_table(file_path)
-    avg = df \
+    avg_hrr = df \
         .where(df['Dataset'] == 'Average') \
         .dropna()
-    avg = avg \
+    avg_hrr = avg_hrr \
         .groupby(['Model'])['Value'] \
         .mean() \
         .sort_values(ascending=False) \
         .reset_index()
-    print(avg)
+    print("Halluzinationsrisikoverhältnisdurchschnitte:")
+    print(avg_hrr)
+
+    max_hrr = df \
+        .groupby(['Model'])['Value'] \
+        .max() \
+        .sort_values(ascending=False) \
+        .reset_index()
+    print("\nHalluzinationsrisikoverhältnismaxima:")
+    print(max_hrr)
+
+    min_hrr = df \
+        .groupby(['Model'])['Value'] \
+        .min() \
+        .sort_values(ascending=False) \
+        .reset_index()
+    print("\nHalluzinationsrisikoverhältnisminima:")
+    print(min_hrr)
