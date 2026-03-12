@@ -1,0 +1,436 @@
+\documentclass{article}
+
+% Language setting
+\usepackage[german]{babel}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{float}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{enumitem}
+\usepackage{makecell}
+\DeclareUnicodeCharacter{207A}{$^+$}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{!! TODO !!} #1}}
+\newcommand{\sub}[1]{$_{\text{#1}}$}
+
+\title{Seminararbeit Bachelor-Seminar \\
+Wissenschaft und maschinelles Lernen 2025/26 \\
+\vspace{0.45em}
+\large Halluzinationsrisiko in Zusammenfassungen\\
+nach Pruning}
+
+\author{Simon L. Kriele}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+            
+        \Huge
+        Seminararbeit Bachelor-Seminar Wissenschaft und maschinelles Lernen 2025/26
+            
+        \LARGE
+        \vspace{1em}
+        Halluzinationsrisiko in Zusammenfassungen nach Pruning
+        \vspace{2em}
+        
+        \Large
+        Simon L. Kriele \\
+        \vspace{1em}
+        \today
+            
+        \vfill
+            
+        Betreuer: Dr. Katarina Boland
+            
+        \vspace{1em}
+            
+        \includegraphics[width=0.65\textwidth]{university}
+            
+        Institut für Informatik\\
+        Lehrstühle für Rechnernetze und\\
+        Data und Knowledge Engineering\\
+        Universitätsstr. 1\\ 
+        40225 Düsseldorf
+            
+    \end{center}
+\end{titlepage}
+
+\tableofcontents
+
+\newpage
+
+\begin{abstract}
+Chrysostomou et al. untersuchten in ihrem 2024 erschienenen Paper den Zusammenhang zwischen Pruning und dem Halluzinationsrisiko in großen Sprachmodellen (LLMs) für die abstraktive Zusammenfassung. Dabei kommen sie zu dem Schluss, dass das Halluzinationsrisiko mit steigender Sparsity sinkt. In dieser Seminararbeit wird das Paper kritisch eingeordnet. Dazu wird eine Übersicht der für das Paper relevanten Forschungsfelder, Zusammenfassungen, Halluzinationen in LLMs und Pruning, erarbeitet. Die relevanten Metriken und Pruning-Methoden werden näher beleuchtet. Die Kernelemente des Papers werden wiedergegeben und anschließend diskutiert. Das Ergebnis ist, dass das Paper grundsätzlich gut konzipiert ist, wenngleich einige Mängel in der Gründlichkeit und Klarheit festzustellen sind. Die Ergebnisse des Papers sind interessant und bauen sinnvoll auf existierender Arbeit auf.
+\end{abstract}
+
+\begin{multicols}{2}
+\section{Einleitung}
+Seit der Verbreitung des Internets wächst die Menge verfügbarer Textdaten enorm \cite{coffman_size_1998, sagiroglu_big_2013}. Damit wächst auch der Bedarf, diese Daten zu strukturieren und verständlich aufzubereiten \cite{almahy_web_2014}. Heute werden für Menschen lesbare Zusammenfassungen größerer Texte oft mithilfe großer Sprachmodelle (Large Language Models, LLMs) generiert. Zwei der größten Herausforderungen dieser Systeme sind das Halluzinieren und die erhebliche Größe der Modelle \cite{dai_more_2021, kamath_llm_2024}. Halluzinieren bezeichnet hierbei das Generieren von Informationen, die nicht aus dem Originaltext abzuleiten sind \cite{cao_hallucinated_2022}. Ein Lösungsansatz für das Problem der Modellgröße ist dass Pruning \cite{lecun_optimal_1989}. Hierbei werden selektiv Parameter aus einem neuronalen Netzwerk entfernt. Die wissenschaftliche Arbeit Investigating Hallucinations in Pruned Large Language Models for Abstractive Summarization \cite{chrysostomou_investigating_2024} (Das Paper) behandelt die Frage, inwiefern sich das Halluzinationsrisiko von LLMs in Zusammenfassungsaufgaben verändert, wenn sie mithilfe von Pruning-Methoden komprimiert werden. 
+
+Ziel dieser Seminararbeit ist es, das Paper kritisch einzuordnen. Dazu folgt zunächst eine kurze Übersicht der relevanten Forschungsfelder, um das Paper zu positionieren. Anschließend werden die relevanten Kernelemente des Papers wiedergegeben und erklärt, um sie schließlich kritisch zu diskutieren.
+
+
+
+\section{Related Work}
+
+
+
+\subsection{Automatische Zusammenfassungen}
+
+Das Forschungsfeld der automatischen Zusammenfassungen geht bis ins späte mittlere zwanzigste Jahrhundert zurück \cite{luhn_automatic_1958}. Seitdem haben sich zahlreiche Ansätze und Techniken herausgebildet, die dem Generieren faktentreuer, kompakter und kohärenter Zusammenfassungen dienen. Grob wird zwischen extraktiven und abstraktiven Methoden unterschieden. Hierbei gilt eine Zusammenfassung als extraktiv, wenn sie ausschließlich aus Textauszügen besteht. Eine abstraktive Zusammenfassung ist eine solche, die Textbestandteile in neue Kontexte bringt oder vollkommen neue Sätze generiert \cite{gupta_survey_2010}.
+
+\subsubsection{Extraktive Methoden}
+Grundlegende extraktive Methoden bewerten die Relevanz jedes Satzes oder Absatzes des Eingabedokuments bzw. der Eingabedokumente für die Gesamtaussage der Eingabe \cite{das_survey_2007}. Ein oft verwendeter Ansatz vergleicht beispielsweise jedes ungeordnete Satzpaar und wählt die Sätze aus, die den meisten anderen ähnlich sind \cite{saxena_text_2020, sravanthi_semantic_2017}. Zudem fließen oft Aspekte wie die Position des Satzes im Text, das Vorkommen von Wörtern im Titel oder händisch gewählte Schlüsselwörter in die Wahl relevanter Sätze ein \cite{nazari_survey_2019, gupta_survey_2010}. Unter anderem werden folgende Techniken im Bereich der extraktiven Zusammenfassung verwendet:
+
+\paragraph{Term Frequency-Inverse Document Frequency (TF-IDF)} wird in Ansätzen zur Zusammenfassung mehrerer Dokumente verwendet. Es dient dazu, Satzvektoren zum Vergleich der Sätze zu generieren. Hierbei werden die Wortfrequenzen einzelner Sätze so angepasst, dass Wörtern, die in jedem Dokument vorkommen, weniger Relevanz zugeschrieben wird. \cite{garcia-hernandez_word_2009}
+
+\paragraph{Clustering} wird verwendet, um verschiedene Themen aus dem Gesamttext herauszufiltern. Gute Zusammenfassungen spiegeln alle Themen eines Textes wider und vermeiden Dopplungen, wozu dieser Schritt beitragen kann \cite{gupta_survey_2010}.
+
+\paragraph{Neuronale Netzwerke} können auch verwendet werden, um die Relevanz von Sätzen für die Zusammenfassung zu bewerten. Sie werden typischerweise auf Basis menschlicher Zusammenfassungen trainiert \cite{das_survey_2007}.
+
+\subsubsection{Abstraktive Methoden}
+Abstraktive Methoden können in strukturbasierte, semantikbasierte und Deep-Learning-basierte Methoden unterteilt werden \cite{almohaimeed_abstractive_2025}.
+
+\paragraph{Strukturbasierte Methoden} heißen solche Methoden, die einfache strukturelle Muster in der Eingabe nutzen, um die Relevanz von Elementen zu bewerten \cite{almohaimeed_abstractive_2025}. 
+
+Zu diesem Zweck wird oft eine Repräsentation der strukturellen Verhältnisse in Form einer Graph- oder Baumstruktur erstellt. Strukturbasierte Methoden werden oft mit anderen Methoden kombiniert \cite{gupta_abstractive_2019}. 
+
+\paragraph{Semantikbasierte Methoden} führen eine tiefergehende Analyse der Bedeutung des Eingabetextes durch. Da sie nicht nur textuelle Zusammenhänge darstellen, können sie multimodal sein: In die Zusammenfassung eines Zeitungsartikels könnte also beispielsweise das Titelbild einfließen.
+
+Für die Darstellung semantischer Beziehungen werden Graph- und Baumstrukturen verwendet. Oft werden Informationsobjekte, also Substantive, Verben etc. im Text identifiziert \cite{gupta_abstractive_2019}.
+
+
+\paragraph{Deep-Learning-basierte Methoden} basieren auf neuronalen Encodern und Decodern. Hierbei generiert der Encoder ein semantisches Embedding, d. h. eine Vektordarstellung, die die semantischen Informationen der Eingabe beschreibt. anschließend generiert der Decoder daraus Wort für Wort einen Ausgabetext. Damit ein neuronales Netzwerk Text verarbeiten kann, muss dieser erst vorverarbeitet werden. Er muss in Tokens zerlegt und diese müssen vektorisiert werden. 
+
+Lange wurden vor allem Recurrent Neural Networks (RNNs) als Encoder benutzt \cite{almohaimeed_abstractive_2025, zhang_comprehensive_2025, vaswani_attention_2023}. Diese lesen sequenziell die Eingabe-Tokens ein und aktualisieren dabei den internen Zustand. Deshalb sind traditionelle RNNs nicht geeignet, um Zusammenhänge zwischen Aspekten zu fassen, die im Text weit auseinander liegen. Long Short-Term Memory (LSTM)-Netzwerke sind eine RNN-Kategorie, die dieser Tendenz mithilfe von Gedächtniszellen entgegenwirkt. Es gibt zahlreiche weitere Mechanismen mit denen RNN-basierte Methoden perfektioniert wurden. Dazu zählen etwa Attention- oder Copy-Mechanismen \cite{song_structure-infused_2018, almohaimeed_abstractive_2025}.
+
+Die Transformer-Architektur \cite{vaswani_attention_2023} basiert auch auf einer Encoder-Decoder-Struktur, der Encoder ist allerdings ein Feedforward Neural Network (FNN) und setzt primär auf Attention-Mechanismen. Die Eingabe wird also nicht mehr sequenziell, sondern in einem eingelesen. Nicht nur ermöglicht diese Eigenschaft eine weitaus bessere Parallelisierung, Transformer können auch einmalig auf großen Textkorpora vortrainiert werden. So sind sie extrem flexibel und können mit verhältnismäßig kleinen Datensätzen für eine Aufgabe optimiert werden (Fine-Tuning). Diese vortrainierten Modelle nennen sich Generative Pre-Trained Transformer (GPT).
+
+Mit wachsenden Trainingsdatenmengen setzte sich der Begriff „Large Language Model“ (LLM) durch. LLMs wie GPT-3 erreichen mit minimalem Fine-Tuning hervorragende Ergebnisse in zahlreichen verschiedenen Sprachverarbeitungsaufgaben. Oft ist es sogar möglich, diese Aufgaben vollkommen ohne Fine-Tuning und lediglich mit Prompt Engineering umzusetzen.
+
+\subsubsection{Metriken}
+
+Metriken zur Evaluation automatischer Zusammenfassungen können in Maße lexikalischer Ähnlichkeit (ROUGE, BLEU, METEOR), Maße semantischer Ähnlichkeit (BERTScore, BARTScore, BLEURT und BERT-iBLEU) und LLM-basierte Metriken unterteilt werden \cite{zhang_comprehensive_2025}. Im Folgenden werden ROUGE und BERTScore näher betrachtet, da diese im Paper verwendet werden.
+
+\paragraph{ROUGE} \cite{lin_rouge_2004} ist eine Familie von Metriken für die lexikalische Ähnlichkeit der generierten Zusammenfassung zu einer Referenzzusammenfassung. Wenngleich es als Zusammenfassungsmetrik veröffentlicht wurde, wird es heute auch in anderen Kontexten genutzt, um generierte Dokumente mit Referenzdokumenten zu vergleichen \cite{yu_automatic_2019}. Es werden vier Metriken vorgestellt: ROUGE-N, ROUGE-L, ROUGE-W und ROUGE-S. Im Folgenden werden ROUGE-N und ROUGE-L näher beleuchtet. ROUGE kann auf einen Satz mehrerer Zusammenfassungen angewandt werden. Das wird hier ausgeblendet.
+\\
+\\
+\textit{ROUGE-N} prüft für jedes N-Gramm (Wortfolge der Länge N) der Referenzzusammenfassung, wie oft dieses N-Gramm in der generierten Zusammenfassung vorkommt. Die kumulative Anzahl übereinstimmender N-Gramme wird dann mit der gesamten Anzahl der N-Gramme in der Referenzzusammenfassung normalisiert.
+\\
+\\
+\textit{ROUGE-L} nutzt die längste gemeinsame Teilsequenz (Longest Common Subsequence, LCS) der generierten Zusammenfassung und der Referenzzusammenfassung. Es werden dann Recall und Präzision berechnet. Der Recall ist der Quotient aus der Länge der LCS und der Länge der Referenzzusammenfassung, die Präzision ist der Quotient aus der Länge der LCS und der Länge der generierten Zusammenfassung. Das harmonische Mittel\footnote{Das harmonische Mittel ist ein Spezialfall des Hölder-Mittels ($\beta = 1$), über welches ROUGE-L definiert ist. ROUGE-L wird allerdings in der Regel nicht mit $\beta \ne 1$ verwendet.} aus Recall und Präzision (der F1-Score) ist ROUGE-L auf Satzebene. Um eine gesamte Zusammenfassung zu bewerten, werden die LCS zwischen jedem einzelnen Satz der Referenzzusammenfassung und der gesamten generierten Zusammenfassung ermittelt und die Ergebnisse addiert. Aus dieser Summe werden dann Recall und Präzision berechnet. 
+
+
+\paragraph{BERTScore} \cite{zhang_bertscore_2020} bewertet dagegen die semantische Ähnlichkeit zweier Dokumente. Zu diesem Zweck werden mithilfe von BERT \cite{devlin_bert_2019} semantische Embeddings aller Tokens in der Eingabe erzeugt. Es wird dann die paarweise Cosinus-Ähnlichkeit zwischen den Embeddings der Tokens der beiden Dokumente berechnet. Das Ergebnis ist eine $\text{N} \times \text{M}$-Matrix, wobei N die Anzahl Tokens im ersten Dokument ist und M die Anzahl Tokens im zweiten Dokument. Anschließend werden Recall und Präzision berechnet. Für den Recall wird die Summe der spaltenweisen Maxima mit M normalisiert, für die Präzision die Summe der zeilenweisen Maxima mit N. BERTScore ist dann der F1-Score, also das harmonische Mittel aus Recall und Präzision.
+
+\subsection{Halluzinationen}
+Deep-Learning-basierte Modelle haben eine Tendenz, Inhalte zu generieren, die nicht aus dem Originaltext abzuleiten bzw. nicht faktentreu sind \cite{vinyals_neural_2015, cao_factual_2020, ji_survey_2023}. Im Kontext der automatischen Zusammenfassungen bezeichnet der Begriff der Halluzination Inhalte, die nicht aus dem Originaltext abzuleiten sind, auch wenn sie andernfalls faktentreu sind \cite{cao_hallucinated_2022}. Frühe Arbeiten finden sehr hohe Halluzinationsraten. Falke et al. \cite{falke_ranking_2019} finden etwa eine Rate von 25 \%. Im Kontrast dazu ist das Ergebnis einer neueren Studie zu Halluzinationen in Zusammenfassungen medizinischer Texte \cite{asgari_framework_2025}, dass nur etwa 1,47 \% der Zusammenfassungen Halluzinationen enthalten.
+
+Verschiedene Untersuchungen zu Faktoren für das Halluzinationsrisiko wurden bereits durchgeführt. Es wurden etwa Fehler in den Trainingsdaten \cite{lin_truthfulqa_2022}, Prompt Engineering \cite{sahoo_systematic_2025} oder Gewichtung der Loss-Funktion \cite{qiu_detecting_2023} mit dem Halluzinationsrisiko in Verbindung gebracht. Lin et al. \cite{lin_truthfulqa_2022} finden im Aufgabenbereich des Beantwortens von Fragen Hinweise, dass wachsende Modellgröße die Faktentreue vermindert. Da Pruning die Modellgröße verringert, ist dieser Aspekt für das Paper besonders relevant.
+
+Seit Veröffentlichung des Papers wurden weitere Faktoren für das Halluzinationsrisiko in LLMs untersucht, etwa Negativbeispiele im Training \cite{hamdan_how_2025}.
+
+\subsubsection{Metriken}
+
+Zur Halluzinationsmessung in Zusammenfassungsaufgaben kann in entailmentbasierte, fragenbeantwortende und textgenerierungsbasierte Methoden unterteilt werden. Im Folgenden werden die Metriken HaRiM$^+$ und SummaC näher betrachtet, da diese im Paper verwendet werden.
+
+\paragraph{HaRiM$^+$} \cite{son_harim_2022} ist eine textgenerierungsbasierte Metrik. Sie nutzt zwei Modelle, die jeweils die Wahrscheinlichkeit für jedes Token in der Ausgabe berechnen. Das primäre Sequence-to-Sequence-Modell (S2S) nutzt dafür den Kontext, also die Eingabe, und die bereits generierte Ausgabe. Das Zusatzmodell (Auxiliary Model, Aux) sieht dagegen nur die bisher generierte Ausgabe. Das Kernprinzip der Metrik ist, dass Tokens, die ohne den Kontext wahrscheinlich sind, mit dem Kontext aber unwahrscheinlich, auf eine Halluzination hinweisen. 
+
+
+\paragraph{SummaC} \cite{laban_summac_2022} ist eine Familie von Entailment-basierten Metriken. Es wird für jedes Satzpaar der Entailment-Wert berechnet. Dieser gibt an, inwiefern eine Aussage aus einer anderen hervorgeht. Die resultierende Matrix wird dann auf eine von zwei Weisen auf einen Skalarwert reduziert. SummaC\sub{ZS} (Abbildung \ref{fig:summaczs}) nimmt den Durchschnitt der spaltenweisen Maxima. SummaC\sub{Conv} nutzt ein Convolutional Network, um gegenüber SummaC\sub{ZS} die Abhängigkeit von Extrema zu verringern.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{figures/summaczs.pdf}
+    \caption{Übernommen aus \cite{laban_summac_2022} und ergänzt. Diagramm von SummaC\sub{ZS}.}
+    \label{fig:summaczs}
+\end{figure}
+
+
+\subsection{Pruning}
+
+Das Konzept, gezielt unwichtige Parameter aus einem trainierten neuronalen Netzwerk zu entfernen, geht auf LeCun et al. \cite{lecun_optimal_1989} zurück, wobei Arbeiten wie \cite{chauvin_back-propagation_1988} die Grundlage schafften. Das Ziel besteht darin, die Modellgröße zu verringern. In frühen Arbeiten wurde auch eine Verbesserung der Genauigkeit und Generalisierung festgestellt. Mit wachsendem Interesse an Deep Learning gewann diese Idee, die Pruning genannt wird, an Relevanz. Insbesondere für LLMs, die ihrer Natur nach sehr groß sind, ist Modellkompression, darunter Pruning, äußerst gefragt \cite{blalock_what_2020}.
+
+Der Einfluss von Pruning auf die Leistung von LLMs ist gut erforscht \cite{frantar_sparsegpt_2023, sun_simple_2024}. Chrysostomou et al. \cite{chrysostomou_investigating_2024} waren unter den ersten, die die Auswirkungen von Pruning auf LLMs in Zusammenfassungsaufgaben untersucht haben, ohne dabei primär herkömmliche Qualitätsmetriken zu betrachten.
+
+Seit Veröffentlichung des Papers wurden weitere Aspekte des Prunings erforscht. Huang et al. \cite{huang_less_2025} untersuchen den Einfluss von Pruning auf Fairness.
+
+\subsubsection{Methoden}
+Für das Entfernen von Parametern wird ein Salience-Score S definiert, der die Relevanz eines Parameters (hier eines Gewichtes) für die Ausgabe bewertet. Die Gewichte mit der niedrigsten Salience werden entfernt. Im Folgenden werden die im Paper verwendeten Pruning-Methoden, Magnitude-Pruning, Wanda und SparseGPT, näher beleuchtet.
+
+\paragraph{Magnitude-Pruning} ist der naive Ansatz zum Pruning. Die Salience eines Gewichtes ist gleich dem Betrag seines Wertes. 
+
+\paragraph{Wanda} \cite{sun_simple_2024} steht für „Pruning by \textbf{W}eights \textbf{and a}ctivations“. Activations bezeichnet hier die Eingabewerte eines Gewichtes. Diese werden dadurch ermittelt, dass das Modell auf einen Kalibrierungsdatensatz angewandt wird. Für N Eingaben der Länge L erhält man so eine Aktivierungsmatrix $\text{X}_i : (\text{N} \times \text{L})$ für jedes Gewicht $\text{W}_i$. Die Salience ist definiert als $\text{S}_i = |\text{W}_i| \cdot ||\text{X}_i||_2$, wobei $||\text{X}_i||_2$ die Spektralnorm von X$_i$ ist.
+
+\paragraph{SparseGPT} \cite{frantar_sparsegpt_2023} approximiert den Einfluss von Änderungen an einem Gewicht auf die Loss-Funktion. Dazu nutzt auch SparseGPT die anhand eines Kalibrierungsdatensatzes erhaltenen Eingabeaktivierungen.
+
+\subsubsection{Strukturiertes Pruning}
+Es werden nicht notwendigerweise die Gewichte mit der niedrigsten Salience über das ganze Netzwerk entfernt. Häufig werden die Gewichte mit der niedrigsten Salience je Netzwerkschicht entfernt. Dabei wird frei festgelegt, welcher Anteil der Gewichte entfernt werden soll. Werden beispielsweise 50 \% der Gewichte entfernt, wird dies (unstrukturiertes) 50-\%-Pruning genannt. Im Gegensatz zu unstrukturiertem Pruning werden beim strukturierten Pruning ganze Modellkomponenten entfernt. Der Mittelweg ist das semistrukturierte Pruning. Hierbei wird die Lösungsmenge des unstrukturierten Prunings eingeschränkt. Das dient der besseren Hardwareoptimierung sowie der effizienteren Speichernutzung \cite{mishra_accelerating_2021}.
+
+\paragraph{2:4-Pruning} \cite{mishra_accelerating_2021} ist ein Beispiel für semistrukturiertes Pruning. Die Gewichtematrix wird in Blöcke von je vier Gewichten partitioniert. In jedem dieser Blöcke werden dann zwei der Gewichte entfernt.
+
+\section{Inhaltswiedergabe}
+
+\subsection{Einleitung und Motivation}
+Die Autor*innen motivieren die Arbeit, indem sie die Relevanz von Halluzinationen und Pruning aufzeigen. Halluzinationen stellen dementsprechend ein relevantes Leistungsmaß für abstraktive Zusammenfassungen dar. Es werden die Risiken von Halluzinationen in einem medizinischen Kontext hervorgehoben. Zudem sei es essenziell, Halluzinationen zu vermeiden, um das Vertrauen in die Systeme aufrechtzuerhalten. Pruning sei relevant, da es zu kleineren Modellen und somit zu einem verringerten Ressourcenbedarf beitragen könne. Dies sei insbesondere in Anbetracht der mit dem enormen Ressourcenbedarf von LLM-Systemen verbundenen Kosten wichtig, da mit diesen eine Einschränkung der Inklusivität einhergehe.
+
+Das Verhältnis zwischen Halluzinationen und Pruning sei jedoch noch nicht erforscht worden, weshalb sich das Paper der Frage widmet: „Treten Halluzinationen in LLMs nach dem Pruning mehr oder weniger auf?“ \cite{chrysostomou_investigating_2024}
+
+\subsection{Methoden}
+Die Studie wurde in vier Segmenten durchgeführt. Teile des Versuchsaufbaus einiger Segmente hängen von den Ergebnissen der vorherigen ab. In diesen Fällen werden hier die relevanten Ergebnisse vorweggenommen.
+
+Es werden initial sieben anweisungsoptimierte LLMs betrachtet: Llama-2 7B, 13B und 70B, Mistral 7B, Falcon 7B sowie OPT-IML 1.3B und 30B. Jeweils werden die Pruning-Methoden Wanda \cite{sun_simple_2024} und \mbox{SparseGPT} \cite{frantar_sparsegpt_2023} verwendet. Magnitude-Pruning dient als Baseline. Es wird dabei sowohl unstrukturiertes 50-\%-Pruning als auch semistrukturiertes 2:4-Pruning \cite{mishra_accelerating_2021} betrachtet.
+
+Für die Zusammenfassungsaufgaben werden 5 Zusammenfassungsdatensätze verwendet: FactCC \cite{kryscinski_evaluating_2019}, Polytope \cite{huang_what_2020} und SummEval \cite{fabbri_summeval_2021}, welche Teilmengen des CNN/DailyMail-Datensatzes sind \cite{nallapati_abstractive_2016}, Legal Contracts \cite{manor_plain_2019} und RCT (Randomized Control Trials) \cite{wallace_generating_2021}. Es werden jeweils die Testdatensätze verwendet. RCT wurde außerdem gefiltert, um eine eindeutige Zuordnung von Originaltext und Zusammenfassung zu garantieren.
+
+Außerdem werden jeweils drei verschiedene Prompts für Zusammenfassungsaufgaben verwendet. Von den Ergebniswerten der resultierenden drei Zusammenfassungen wird der Durchschnitt betrachtet.
+
+\subsubsection{Sprachmodellierungsqualität}
+Das Paper nutzt Perplexity \cite{frantar_sparsegpt_2023} als Metrik für die Sprachmodellierung. Eine niedrigere Perplexity ist besser. Um die Perplexity zu messen, wird ein Datensatz benötigt. Hier wird der WikiText-Testdatensatz \cite{merity_pointer_2016} verwendet. 
+
+\subsubsection{Zusammenfassungsqualität}
+Magnitude-Pruning und die Modelle Falcon 7B und OPT-IML 1.3B schneiden in der Sprachmodellierungsqualität am schlechtesten ab, weshalb sie im Weiteren nicht mehr betrachtet werden.
+
+Es werden drei ROUGE-Metriken \cite{lin_rouge_2004} verwendet: die N-Gramm-Metriken ROUGE-1 und ROUGE-2 sowie die Longest-Sequence-Overlap-Metrik ROUGE-L. ROUGE misst lexikalische Ähnlichkeit. Die semantische Ähnlichkeit wird mit BERTScore \cite{zhang_bertscore_2020} gemessen. Es wird jeweils die Referenzzusammenfassung aus dem Testdatensatz mit der von dem Modell generierten Zusammenfassung verglichen.
+
+\subsubsection{Automatische Auswertung des \\
+Halluzinationsrisikos}
+Es werden zwei Familien von Faktenkonsistenz-Scores verwendet: SummaC \cite{laban_summac_2022} und HaRiM$^+$ \cite{son_harim_2022}. Es werden sowohl SummaC\sub{ZS} als auch SummaC\sub{Conv} verwendet. Bei diesen Metriken bedeutet ein höherer Score eine höhere Faktenkonsistenz. Wie folgt wird dann das Halluzinationsrisikoverhältnis (Hallucination Risk Ratio, HRR) berechnet: 
+$$\text{HRR} = \frac{\text{Faktenkonsistenz vor Pruning}}{\text{Faktenkonsistenz nach Pruning}}$$ 
+Ein $\text{HRR} < 1$ bedeutet, dass die Faktenkonsistenz nach dem Pruning besser ist, das Halluzinationsrisiko also geringer \cite{chrysostomou_investigating_2024}.
+
+\subsubsection{Menschliche Auswertung des \\
+Halluzinationsrisikos}
+Es wurden drei Annotator*innen rekrutiert. In 100 Durchläufen bekamen zwei Annotator*innen jeweils einen Originaltext und zwei dazugehörige Zusammenfassungen vorgelegt. Eine der Zusammenfassungen wurde von einem Modell ohne Pruning erzeugt, eine von demselben Modell nach 2:4 semistrukturiertem Pruning mit \mbox{SparseGPT}. Welches Modell genutzt wurde und welche Zusammenfassung vor bzw. nach dem Pruning generiert wurde, wussten die Teilnehmenden nicht. Auch wurde die Reihenfolge der Dokumente gemischt. Es wurden nur die Datensätze FactCC, Polytope und SummEval verwendet. Es wurden nur Llama-2 7B und Mistral 7B verwendet \cite{chrysostomou_investigating_2024}.
+
+Meinungsverschiedenheiten wurden durch die dritte Person gelöst. So wurden jedem Zusammenfassungspaar eindeutige Labels zugeordnet. Zur Auswertung wird zwischen den Labels jedes der ersten beiden Teilnehmenden und den finalen Labels Cohens Kappa ($\kappa$) berechnet. Der Durchschnitt dieser beiden Werte wird dann als Übereinstimmungswert (Inter-Annotator Agreement, IAA) genutzt.
+
+Es wurden für jedes Zusammenfassungspaar vier Fragen beantwortet \cite{chrysostomou_investigating_2024}:
+\begin{enumerate}[label=Q\arabic*.]
+    \item \textbf{Hallucinations}: Which summary contains more hallucinations (i.e., content that is not supported by the source document)?
+    \item \textbf{Omission}: Which summary is missing more crucial information from the document?
+    \item \textbf{Repetition}: Which summary contains more repetitive information?
+    \item \textbf{Alignment}: Which summary is more semantically aligned with the source document?
+\end{enumerate}
+
+Es wird also nach Halluzinationen, Auslassungen, Wiederholungen und semantischer Nähe gefragt.
+
+\subsection{Ergebnisse}
+
+\subsubsection{Sprachmodellierungsqualität}
+
+Die Modelle Falcon 7B und OPT-IML 1.3B sowie die Magnitude-Pruning-Methode schneiden mit der höchsten Perplexity und damit am schlechtesten ab \cite{chrysostomou_investigating_2024}.
+
+\subsubsection{Zusammenfassungsqualität}
+
+Die Originalmodelle generieren vor dem Pruning Zusammenfassungen mit vergleichbarer semantischer Ähnlichkeit (BERTScore) zur Referenzzusammenfassung. Die Ergebnisse für die ROUGE-Metrik weisen eine höhere Varianz auf, sowohl nach Modell als auch nach Datensatz.
+
+Die metrikenübergreifenden Ergebnisse für die Zusammenfassungsqualität ändern sich durch das Pruning nur mäßig. Modelle erreichen nach dem Pruning mit SparseGPT in 19 von 100 Fällen einen signifikant besseren Wert als davor, in 11 Fällen einen signifikant schlechteren. Wird Wanda genutzt, erreichen die Modelle nach dem Pruning in 20 der 100 Fälle einen besseren Wert und in 26 Fällen einen schlechteren. SparseGPT erreicht dabei eine verlässlichere Leistung. An dem Beispiel von Llama-2 ist abzulesen, dass der Einfluss von Pruning bei großen Modellen geringer ist \cite{chrysostomou_investigating_2024}.
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\linewidth]{figures/across-sparsity-all-models-all-datasets-legend.pdf}
+    \caption{Übernommen aus \cite{chrysostomou_investigating_2024}. Verhältnis zwischen dem Modell nach und vor dem Pruning über fünf Sparsity-Stufen, drei Halluzinationsrisikometriken (Linien mit Kreismarkierung; niedriger bedeutet, Modell nach Pruning ist besser) und vier Zusammenfassungsqualitätsmetriken (grau punktierte Linien; höher bedeutet, Modell nach Pruning ist besser). Für das Verhältnis jeder Metrik wurde der Durchschnitt über alle Datensätze genommen. Die Fehlerbereiche stellen die Standardabweichung dar.}
+    \label{fig:across_sparsity_results_overall}
+\end{figure*}
+
+\subsubsection{Automatische Auswertung des \\
+Halluzinationsrisikos}
+
+Das Halluzinationsrisikoverhältnis (Hallucination Risk Ratio, HRR) liegt in beinahe allen Vergleichen signifikant unter eins. Nur in einem Fall halluziniert das Modell nach dem Pruning mehr. Wird semistrukturierte 2:4-Sparsity angewandt, treten weniger Halluzinationen auf als bei unstrukturierter Sparsity. Die Ergebnisse der SummaC-Metriken korrelieren moderat mit den HaRiM$^+$-Ergebnissen. Für SummaC\sub{ZS} liegt der Korrelationskoeffizient nach Bravais-Pearson bei 0,45, für SummaC\sub{Conv} bei 0,53 \cite{chrysostomou_investigating_2024}.
+
+
+\subsubsection{Menschliche Auswertung des \\
+Halluzinationsrisikos}
+
+Beide Modelle halluzinieren nach dem Pruning weniger. Llama-2 7B halluziniere vor dem Pruning in 31 von 100 Zusammenfassungen, nach dem Pruning in 14. Mistral 7B halluziniere vor dem Pruning in 12 Zusammenfassungen, nach dem Pruning in 10. Dass der Unterschied bei Llama-2 7B größer ist, entspricht den Ergebnissen der automatischen Auswertung. Die Übereinstimmung ist mit 0,82 bzw. 0,87 (fast) vollkommen.
+
+Beide Modelle lassen nach dem Pruning etwas mehr wichtige Informationen aus und wiederholen etwas mehr Informationen. Die Übereinstimmung ist mit 0,61 bis 0,67 beachtlich.
+
+Die Zusammenfassungen der ursprünglichen Modelle kommen den Originaltexten semantisch näher als die der Modelle nach dem Pruning. Hierbei ist die Übereinstimmung mit 0,53 bzw. 0,59 moderat. 
+
+\subsection{Analyse der Ergebnisse}
+
+Die Autor*innen untersuchen die Hypothese, dass das niedrigere Halluzinationsrisiko nach dem Pruning mit einer höheren lexikalischen Ähnlichkeit zwischen der generierten Zusammenfassung und dem Originaldokument zusammenhängt.
+
+\subsubsection{Einfluss von Sparsity auf Halluzinationsrisiko}
+
+Bei fünf verschiedenen Sparsity-Werten zwischen 0 und 50 \% im Abstand von 10 \% wird für alle Modelle das HRR sowie mit ROUGE-1/2/L die lexikalische und mit BERTScore die semantische Ähnlichkeit zum Originaltext ausgewertet. Die Ergebnisse sind in Abbildung \ref{fig:across_sparsity_results_overall} dargestellt. Es ist ersichtlich, dass die semantische Ähnlichkeit sich bei steigender Sparsity kaum ändert, während die lexikalische Ähnlichkeit weit über das Ausgangsniveau (0 \% Sparsity) steigt. Bei einigen Modellen steigt sie erst, nachdem sie bei niedrigeren Sparsity-Stufen etwas sinkt. Das Halluzinationsrisiko steigt umgekehrt in manchen Fällen kurz, um dann weit unter das Ausgangsniveau zu sinken.
+
+\subsubsection{Korrelation lexikalischer Ähnlichkeit mit Halluzinationsrisiko}
+
+Um die scheinbare Beziehung zu untersuchen, verwenden die Autor*innen den Korrelationskoeffizienten nach Bravais-Pearson. Diesen berechnen sie zwischen dem Halluzinationsrisiko und jeder der ROUGE-Metriken. Hierbei liegt für fast alle Modelle und alle ROUGE-Metriken eine starke signifikante negative Korrelation vor.
+
+\section{Diskussion}
+\subsection{Transparenz und Reproduzierbarkeit}
+\subsubsection{Daten}
+Viele der relevanten Daten sind im Paper angegeben. So wurden zu Sprachmodellierungsqualität, Zusammenfassungsqualität und Halluzinationsrisiko umfangreiche Tabellen zur Verfügung gestellt. Dennoch ist anzumerken, dass diese Tabellen einige der gemessenen Ergebnisse nicht enthalten oder zusammenfassen und dass es keinen Anhang gibt, in dem diese Details Erwähnung finden. So wurde von allen Ergebnissen der verschiedenen Prompts der Durchschnitt genommen. Die einzelnen Datenpunkte stehen dadurch nicht zur Verfügung. Ähnlich steht es um die ursprünglichen Ergebnisse der Metriken für die Faktenkonsistenz. Auch sie sind den Tabellen nicht zu entnehmen, da nur das Verhältnis zwischen den Werten vor und nach dem Pruning im Halluzinationsrisikoverhältnis dargestellt ist. Das erschwert es, die Daten für andere Auswertungszwecke, etwa den Vergleich der Halluzinationsraten nach Modellgröße, zu verwenden. In der Auswertung der Zusammenfassungsqualität mit ROUGE und BERTScore wird zudem nicht nach Pruning-Mustern unterschieden. Es wird angemerkt, dass die Ergebnisse mit unstrukturiertem Pruning ausgelassen sind. Dies ist der einzige Hinweis, dass es sich bei den gezeigten Ergebnissen speziell um diejenigen für 2:4-Pruning handelt, statt etwa um einen Durchschnitt.
+
+\subsubsection{Verwendete Techniken, Metriken und Datensätze}
+Die Autor*innen ermöglichen es, die Daten zu reproduzieren. Dazu geben sie größtenteils gründlich die verwendeten Modelle, Pruning-Methoden und Metriken an. Allerdings fehlen auch hier vereinzelt Aspekte. Die Pruning-Methoden Wanda und SparseGPT benötigen einen Datensatz, um die Salience der Gewichte zu ermitteln. Welcher Datensatz hierfür verwendet wurde, ist jedoch nicht angegeben.
+
+Des Weiteren geben die Autor*innen an, in den in der menschlichen Auswertung verwendeten Fragen Lango und Dušek \cite{lango_critic-driven_2023} zu folgen. Allerdings unterscheiden Lango und Dušek Halluzinationen nach Schweregrad (major vs. minor hallucinations) und fragen zusätzlich nach sprachlichen Unebenheiten (disfluencies), während die semantische Ähnlichkeit keine Erwähnung findet. Weshalb diese Änderungen vorgenommen wurden, wird nicht erwähnt.
+
+Zudem gibt es eine Unklarheit in der menschlichen Auswertung. Die Fragen sind als Präferenzfragen formuliert. Da die dritte Person Gleichstände hätte auflösen sollen, sollte es für jedes Zusammenfassungspaar eine klare Präferenz geben. Allerdings scheint das anhand der Ergebnisse nicht der Fall zu sein. Die Präferenzen für beide Modelle (vor und nach dem Pruning) ergeben addiert immer weniger als 100. An anderer Stelle findet sich außerdem folgendes Zitat \cite{chrysostomou_investigating_2024}:
+
+\begin{quote}
+    Summaries generated by the original Llama-2 7B model contain hallucinations in 31 cases (out of 100) compared to 14 with SparseGPT applied. In comparison, the results for Mistral 7B also suggest that 10 (out of 100) summaries from Mistral 7B pruned with SparseGPT contain hallucinations, compared to 12 summaries generated using the original model (i.e., a smaller difference compared to Llama-2 7B).
+\end{quote}
+
+Diese Formulierung suggeriert, dass die in Tabelle \ref{tab:humman_annotation_tasl} gezeigten Werte keine Präferenzen sind, sondern angeben, wie viele der 100 Zusammenfassungen beispielsweise Halluzinationen enthalten. Aus den Antworten auf die oben genannten Fragen kann ein solches Ergebnis aber nicht hervorgehen.
+
+
+\begin{table*}[!t]
+    \centering
+        \begin{tabular}{lcccc}
+            \toprule
+            & Halluzinationen  & Auslassungen & Wiederholungen & Semantik \\
+            Model & Q1 ($\downarrow$) & Q2 ($\downarrow$) & Q3 ($\downarrow$) & Q4 ($\uparrow$) \\ \midrule
+             
+            Llama-2 7B & 31 & \textbf{5} & \textbf{0} & \textbf{28} \\ 
+            w/ SparseGPT & \textbf{14} & 18 & 9 & 21\\ \cmidrule(lr){2-5}
+            \multicolumn{1}{c}{IAA ($\kappa$)} &  0.82 & 0.63 & 0.62 & 0.53 \\ \midrule 
+            
+            Mistral 7B & 12 & \textbf{9} & \textbf{0}& \textbf{31} \\
+            w/ SparseGPT & \textbf{10} & 13 & 5 & 23 \\ \cmidrule(lr){2-5}
+            
+            \multicolumn{1}{c}{IAA ($\kappa$)} & 0.87 & 0.61 & 0.67 & 0.59\\ \bottomrule
+        \end{tabular}
+    \caption{Übernommen aus \cite{chrysostomou_investigating_2024} und übersetzt. Ergebnisse der menschlichen Auswertung. Die Werte geben die Anzahl (aus 100) der Zusammenfassungspräferenzen der Teilnehmenden für die jeweilige Kategorie an. Das beste Modell je Frage ist \textbf{fett gedruckt}.}    
+    \label{tab:humman_annotation_tasl}
+\end{table*}
+
+
+\subsubsection{Code}
+Ein GitHub-Repository mit dem für das Paper neu geschriebenen Code ist angegeben. In dem Repository wird auf das Repository zu Wanda \cite{sun_simple_2024} verwiesen, mit dem das Pruning vorgenommen worden sei. Daraus ist zu entnehmen, dass der C4-Datensatz \cite{raffel_exploring_2023} verwendet wird, um die Eingabeaktivierungen der Gewichte für die Pruning-Methoden zu ermitteln. Zwar finden Frantar und Alistarh \cite{frantar_sparsegpt_2023} allgemein sehr ähnliche Trends für die von ihnen getesteten Datensätze, dennoch merken sie auch eine datenbankspezifische Beobachtung an. Die absoluten Performance-Werte nach \cite{frantar_sparsegpt_2023} sind zudem keineswegs für alle Datensätze identisch.
+
+\subsubsection{Rekrutierung von Teilnehmenden}
+Zu den Annotator*innen geben die Autor*innen wenig preis. Es wird lediglich erwähnt, dass sie fließend Englisch sprechen. Auch das Recruitment ist intransparent. Es ist nicht angegeben, ob die Teilnehmenden für ihre Teilnahme kompensiert wurden, wie sie kontaktiert wurden oder inwieweit sie abseits der Sprachkenntnis qualifiziert sind, Halluzinationen zu bewerten. Diese Details sind nicht notwendigerweise ausschlaggebend für die Ergebnisse, ein Einfluss ist aber nicht auszuschließen. 
+
+\subsection{Festlegen von Kriterien}
+
+In dem Paper werden Kriterien für das weitere Vorgehen im Allgemeinen nicht explizit vorab festgelegt. Das ist besonders relevant, da die Autor*innen in Schritten vorgehen. Auf Basis der Ergebnisse in der Sprachmodellierungsqualität werden leistungsschwächere Modelle und Pruning-Methoden aussortiert. Ein fester Schwellenwert hierfür wird aber nicht geliefert. Diese nachträgliche Festlegung der Kriterien kann dazu führen, dass Biases der Forschenden die Ergebnisse verzerren.
+
+In der menschlichen Auswertung werden nur zwei Modelle betrachtet: Llama-2 7B und Mistral 7B. Dies wird folgendermaßen begründet:
+
+\begin{quote}
+    [W]e use summaries generated by the pair that benefited the most (Llama-2 7B) and the least (Mistral 7B) in terms of hallucination risk (i.e., the largest and smallest improvements in [the table showing hallucination risk ratios])
+\end{quote}
+
+Llama-2 7B weise also die größten Verbesserungen im Halluzinationsrisiko auf, Mistral 7B die geringsten. Allerdings ist in der Tabelle, auf die verwiesen wird, nicht ein Wert für jedes Modell angegeben, sondern zahlreiche verschiedene Werte für diverse Kombinationen von Datensätzen, Metriken, Pruning-Methoden und Pruning-Mustern. Eine sinnvolle Annahme ist, dass \textit{Kennwerte wie die Durchschnitte oder Extremwerte dieser Werte verwendet wurden, um die zu verwerfenden Modelle zu ermitteln}. Diese Annahme wird im Folgenden getestet.
+
+\paragraph{Vorgehen:} Aus den Werten, die in der Tabelle angegeben sind, werden Durchschnitt und Extremwerte errechnet\footnote{Der Code hierzu ist verfügbar unter \url{https://github.com/gamemode-3/seminararbeit-code/} im Ordner \href{https://github.com/gamemode-3/seminararbeit-code/tree/main/halluzinationsrisikoverhaeltniskennwertberechnung}{\texttt{halluzinationsrisikoverhaeltniskennwertberechnung}}}. Jeder Kennwert wird dazu einmal über alle Datenpunkte berechnet und einmal nur über die Datenpunkte, die für die menschliche Auswertung relevant sind. Als relevant werden die Werte bezeichnet, in denen 2:4-Pruning mit SparseGPT und die Datensätze FactCC, Polytope oder SummEval verwendet wurden. Diese Unterscheidung ist dadurch begründet, dass nur diese Methoden, Muster und Datensätze in der menschlichen Auswertung verwendet wurden.
+
+
+Die Erwartung ist, dass entweder der größte und kleinste Wert aus den Durchschnitten gewählt wurde, oder dass der kleinste Wert aus den Minima und der größte Wert aus den Maxima gewählt wurde, um den größten und kleinsten Unterschied im Halluzinationsrisiko zu ermitteln. 
+
+
+\begin{table*}
+\begin{tabular}{l|l|l|l|l|l|l}
+            & \multicolumn{3}{c|}{Alle Werte}   & \multicolumn{3}{c}{Relevante Werte} \\
+Modell      & Durchschnitt & Minimum & Maximum & Durchschnitt  & Minimum  & Maximum  \\
+\hline
+ Llama-2 7B & 0,7992 & \textbf{0,39}   & \underline{1,01}   & 0,6989 & \textbf{0,47}   & \underline{0,98}   \\
+Llama-2 13B & \textbf{0,7667} & 0,41   & 0,99   & \textbf{0,68}   & 0,5    & \textbf{0,8}    \\
+Llama-2 70B & \underline{0,8725} & 0,63   & 1,0    & 0,8011 & 0,63   & 0,95   \\
+OPT-IML 30B & 0,8708 & \underline{0,77}   & 1,0    & \underline{0,8522} & \underline{0,8}    & 0,91   \\
+ Mistral 7B & 0,8675 & 0,68   & \textbf{0,96}   & 0,8311 & 0,76   & 0,95   \\
+\end{tabular}
+\caption{Kennwerte der Halluzinationsrisikoverhältnisse nach Modell. Werte unter null bedeuten, dass das Modell nach dem Pruning weniger halluziniert. Die kleinsten Werte jeder Spalte, d. h. diejenigen, die die größte Verbesserung darstellen, sind \textbf{fett gedruckt}. Die größten Werte jeder Spalte, d. h. diejenigen, die die kleinste Verbesserung bzw. eine Verschlechterung darstellen, sind \underline{unterstrichen}.}
+\label{tab:significantvalueshrr}
+\end{table*}
+
+
+\paragraph{Ergebnisse:} Die Annahme, dass aufgrund des Durchschnitts oder der Extremwerte über alle Werte oder über die relevanten Werte bestimmt wurde, welche Modelle den größten und kleinsten Unterschied im Halluzinationsrisiko aufweisen, widerlegen die Ergebnisse (Tabelle \ref{tab:significantvalueshrr}). Tatsächlich weist Mistral-7B nach keinem Kennwert die geringsten Verbesserungen, das heißt den größten Wert, auf.
+
+Es ist also weiterhin ungeklärt, auf welcher Basis die Modelle ausgewählt wurden. Es scheint ein gewisser Grad an Willkür geübt worden zu sein. Die Tendenz in den Durchschnittswerten für die relevanten Werte ist aber mit der Behauptung konsistent. Es ist zu erkennen, dass Mistral 7B im Durchschnitt eine deutlich geringere Verbesserung (also ein größeres HRR) aufweist als Llama-2 7B (0,8311 vs. 0,6989). Über alle Daten ist diese Tendenz ähnlich (0,8675 vs. 0,7992).
+
+Die Autor*innen schließen aus den Ergebnissen für die Zusammenfassungsqualität, dass diese „mindestens einigermaßen vergleichbar“ (at least somewhat comparable) sei. Hierfür wird ebenfalls nicht vorab ein Kriterium festgelegt. Über alle Metriken wird schlicht verglichen, in wie vielen Kombinationen von Datensatz, Metrik und Modell die Zusammenfassungen vor dem Pruning signifikant besser bzw. schlechter waren. Da drei ROUGE-Metriken und nur eine BERTScore-Metrik verwendet wurden und diese jeweils gleich gewertet werden, hat BERTScore hierbei insgesamt weniger Gewicht. Allerdings ist in Tabelle \ref{tab:generation_performance_main} nachzuzählen, dass die Ergebnisse mit ROUGE in 23 Fällen (15 \%) signifikant besser sind und in 29 Fällen (19 \%) signifikant schlechter, während die Ergebnisse mit BERTScore in 16 Fällen (32 \%) signifikant besser sind und in nur 9 Fällen (18 \%) signifikant schlechter. Hier ist also zu sehen, dass die Ergebnisse sich nach lexikalischer Ähnlichkeit gemessen leicht verschlechtern, nach semantischer Ähnlichkeit gemessen aber sogar deutlich verbessern. Es sei angemerkt, dass insbesondere die Ergebnisse für BERTScore begrenzte Signifikanz haben, da hier nur 50 Datenpunkte zur Verfügung stehen.
+
+\subsection{Wahl der Metriken}
+
+Die Wahl der Metriken für die Zusammenfassungsqualität ist sinnvoll. Mit ROUGE wird eine Familie von Metriken verwendet, die sehr weit verbreitet ist, was eine gute Vergleichbarkeit ermöglicht. BERTScore ist eine weitere beliebte Metrik, die hier die rein lexikalische Analyse durch eine Betrachtung der Semantik ergänzt. 
+
+Zur Messung des Halluzinationsrisikos werden mit HaRiM$^+$ und SummaC Metriken aus verschiedenen Kategorien (Textgenerierung und Entailment) gewählt, wodurch eventuelle Schwächen der Metriken kompensiert werden. Die hier verbleibenden Lücken werden durch die menschliche Auswertung gefüllt. Diese ist trotz der kleinen Sample-Größe in den Fragen der Halluzinationen, Auslassungen und Wiederholungen sehr aussagekräftig, da in diesen Fragen eine hohe oder (fast) vollkommene Übereinstimmung gemessen wird. Allerdings werden Halluzinationen hier nicht nach Schweregrad unterschieden. Ob die generierten Halluzinationen einen großen Einfluss auf die Verwendbarkeit der Zusammenfassungen haben, ist also nicht klar. Gleichzeitig stellt sich auch die Frage der Fairness, welche ebenfalls nicht behandelt wurde. Diese Frage wurde allerdings im Jahre 2025 von Huang et al. \cite{huang_less_2025} untersucht.
+
+Die Verwendung von Perplexity, um die Sprachmodellierung verschiedener Modelle zu vergleichen, ist zudem fragwürdig. Der Perplexity-Score hängt direkt von der Vokabulargröße eines Modells ab, weshalb er für mehrere Modelle mit verschiedenen Vokabulargrößen möglicherweise nicht geeignet ist, die Sprachmodellierungsfähigkeiten zu vergleichen \cite{luitel_can_2025}. 
+
+\subsection{Signifikanz der Ergebnisse}
+
+Die vorgenommene Studie ist durchaus sinnvoll motiviert, da eine hypothetische Erhöhung des Halluzinationsrisikos nach dem Pruning einen weiteren Nachteil der Modellkompression demonstriert hätte. Die tatsächliche Verringerung des Halluzinationsrisikos ist dagegen weniger interessant. Zwar offenbart diese Erkenntnis, dass sich um verschlechterte Halluzinationsrisiken durch Pruning nicht gesorgt werden muss, allerdings sind Halluzinationen nicht die Motivation für das Pruning von LLMs. Des Weiteren gehen diese verringerten Halluzinationsrisiken potenziell zu Lasten einer geringeren semantischen Übereinstimmung mit dem Originaltext. Dennoch erweitert das Ergebnis des Papers das Verständnis dessen, inwiefern sich das Maß, in dem sich Zusammenfassungen auf den Originaltext stützen, auf Halluzinationsrisiken auswirkt. Außerdem unterstreicht es die Ergebnisse von Lin et al. \cite{lin_truthfulqa_2022}, dass größere Modelle mehr halluzinieren. Es suggeriert auch, dass diese Ergebnisse nicht nur auf das Beantworten von Fragen, sondern auch auf Zusammenfassungsaufgaben zutreffen könnten.
+
+
+\begin{table*}[!t]
+    \centering
+    \renewcommand\thetable{4}
+    \resizebox{\linewidth}{!}{%
+        \begin{tabular}{lc||cc|cc|cc|cc|cc}
+            \toprule
+                                      &        & \multicolumn{2}{c|}{Llama-2 7B}                           & \multicolumn{2}{c|}{Llama-2 13B} & \multicolumn{2}{c|}{Llama-2 70B}                    & \multicolumn{2}{c|}{Mistral 7B} & \multicolumn{2}{c}{OPT-IML 30B}                                                                                                                                                                                 \\\
+            Dataset                   & Method & ROUGE-1/2/L                                               & BS                               & ROUGE-1/2/L                                         & BS                              & ROUGE-1/2/L                                      & BS             & ROUGE-1/2/L                                      & BS                & ROUGE-1/2/L                                      & BS                \\
+            \midrule \midrule
+
+            \multirow{3}{*}{FactCC}   & -      & 13.99 / 6.41 / 11.51                                      & 84.60                            & 15.14 / 6.39 / 12.30                                & 84.39                           & 15.04 / 6.29 / 12.11                             & 84.75          & 14.83 / 8.21 / 12.70                             & 84.78             & 23.51 / 12.68 / 20.48                            & 85.71             \\
+
+                                      & SpGPT  & \underline{12.46} / 6.07 / \underline{10.55}              & \underline{84.15}                & 15.34 / 6.62 / 12.75                                & \textbf{84.76}                  & 14.78 / 6.80 / 12.29                             & 84.68          & 14.43 / 8.52 / 12.62                             & 84.45             & \underline{18.52} / 12.05 / \underline{16.89}    & \underline{85.04} \\
+                                      & Wanda  & \underline{11.04} / 5.94 / \underline{9.53}               & \underline{80.57}                & 15.64 / 7.32 / 13.09                                & \textbf{84.78}                  & 15.09 / 6.88 / 12.47                             & 84.72          & 13.67 / 8.30 / 12.02                             & \underline{84.34} & \underline{17.91} / 11.68 / \underline{16.38}    & \underline{83.94} \\
+            \hline
+
+            \multirow{3}{*}{Polytope} & -      & 38.92 / 18.19 / 25.86                                     & 85.41                            & 38.63 / 17.51 / 25.34                               & 84.91                           & 39.28 / 17.48 / 25.78                            & 85.48          & 40.27 / 22.69 / 28.65                            & 85.63             & 33.06 / 22.81 / 27.74                            & 86.54             \\
+
+                                      & SpGPT  & \underline{33.98} / 18.14 / \underline{24.45}             & \underline{84.88}                & \underline{35.99} / 16.74 / 25.01                   & 85.01                           & 38.16 / 18.51 / 25.89                            & 85.31          & 39.07 / \textbf{24.21} / 29.54                   & 85.58             & 33.39 / \textbf{26.32} / 29.02                   & \textbf{87.01}    \\
+                                      & Wanda  & \underline{30.88} / \underline{15.39} / \underline{21.77} & \underline{83.09}                & \underline{37.33} / \textbf{19.29} / \textbf{26.68} & \textbf{85.23}                  & 38.74 / \textbf{18.80} / 26.58                   & 85.42          & \underline{37.08} / 23.78 / 28.76                & \underline{85.34} & \underline{30.14} / 22.72 / \underline{25.85}    & \underline{86.03} \\ \hline
+
+            \multirow{3}{*}{SummEval} & -      & 40.39 / 18.73 / 26.61                                     & 85.42                            & 40.36 / 18.00 / 25.88                               & 84.78                           & 41.52 / 18.78 / 26.82                            & 85.58          & 43.94 / 26.34 / 32.04                            & 86.05             & 51.93 / 36.55 / 41.38                            & 86.94             \\
+                                      & SpGPT  & 38.77 / \textbf{23.04} / 27.81                            & 85.36                            & 40.55 / 18.42 / 27.15                               & \textbf{85.33}                  & 41.58 / 19.69 / 27.65                            & 85.61          & 43.77 / 28.00 / 33.33                            & 86.03             & 50.00 / 37.16 / 41.64                            & 86.73             \\
+                                      & Wanda  & 37.78 / \textbf{23.95} / 28.82                            & 85.12                            & \textbf{44.31} / \textbf{23.51} / \textbf{31.58}    & \textbf{86.03}                  & 41.57 / 19.44 / 27.67                            & 85.57          & 45.11 / 29.95 / 34.84                            & 86.22             & \underline{44.48} / 33.57 / 36.90                & \underline{86.12} \\ \hline
+
+            \multirow{3}{*}{\makecell[l]{Legal                                                                                                                                                                                                                                                                                                                                                                                                          \\ Contracts}} & - & 18.75 / 6.20 / 13.93 & 84.73 & 21.12 / 6.90 / 15.41 & 84.75 & 21.66 / 7.07 / 16.19 & 85.60 & 17.52 / 6.21 / 13.70 & 84.78 & 22.96 / 7.45 / 18.30 & 84.90 \\
+                                      & SpGPT  & 16.84 / 5.98 / 12.80                                      & 84.17                            & 18.99 / 6.11 / 14.41                                & 84.90                           & 21.74 / 7.42 / 16.73                             & 85.33          & 18.56 / 6.90 / 14.51                             & 84.76             & 21.18 / 7.22 / 17.15                             & 84.49             \\
+                                      & Wanda  & \underline{14.22} / 4.94 / 11.14                          & \underline{81.52}                & 18.80 / 6.37 / 14.53                                & 84.41                           & 22.13 / 7.51 / 16.72                             & 85.55          & 18.14 / 6.37 / 13.83                             & 84.79             & 19.10 / 6.79 / 15.36                             & \underline{81.86} \\ \hline
+
+            \multirow{3}{*}{RCT}      & -      & 45.29 / 26.89 / 33.50                                     & 86.97                            & 39.87 / 22.01 / 28.56                               & 86.43                           & 37.79 / 20.98 / 28.05                            & 86.25          & 53.66 / 40.66 / 46.16                            & 88.46             & 24.62 / 18.20 / 21.33                            & 83.12             \\
+                                      & SpGPT  & \textbf{50.57} / \textbf{37.40} / \textbf{43.12}          & \textbf{87.89}                   & \underline{37.81} / 22.40 / 29.37                   & 86.26                           & \textbf{40.19} / \textbf{25.35} / \textbf{31.97} & \textbf{86.57} & \textbf{56.93} / \textbf{47.79} / \textbf{52.45} & \textbf{89.17}    & 25.22 / \textbf{21.50} / 23.61                   & \underline{77.39} \\
+                                      & Wanda  & \underline{38.79} / 28.59 / 33.12                         & \underline{86.06}                & \underline{36.90} / 23.07 / 28.82                   & \underline{86.11}               & \textbf{39.61} / \textbf{24.79} / \textbf{31.60} & 86.49          & \textbf{59.29} / \textbf{50.02} / \textbf{54.83} & \textbf{89.40}    & \textbf{31.59} / \textbf{28.84} / \textbf{30.49} & \underline{70.64} \\
+
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Übernommen aus \cite{chrysostomou_investigating_2024}. ROUGE-1/2/L ($\uparrow$) und BERTScore (BS; $\uparrow$) für die Modelle vor (-) und nach Pruning (SparseGPT und Wanda). \textbf{Fett gedruckte} Werte zeigen an, dass das Modell nach dem Pruning einen signifikant höheren Score erreicht. \underline{Unterstrichene} Werte zeigen an, dass das Modell nach dem Pruning einen signifikant niedrigeren Score erreicht. (Gepaarter T-Test; $p < 0.05$).}
+    \label{tab:generation_performance_main}
+\end{table*}
+
+
+\section{Zusammenfassung}
+
+Das Paper untersucht den Zusammenhang zwischen Pruning von LLMs für die automatische Zusammenfassung und ihrem Halluzinationsrisiko. Es kommt zu dem Ergebnis, dass mit wachsender Sparsity das Halluzinationsrisiko sinkt. Hierfür wird der Erklärungsansatz geliefert, dass sich das Modell nach dem Pruning direkter auf die Formulierungen des Originaltextes stützt. Die dazu durchgeführte Analyse unterstreicht die Plausibilität dieser Erklärung.
+
+Die Studie ist im Allgemeinen sinnvoll konzipiert. Sie ist größtenteils transparent und reproduzierbar, wenngleich einige wichtige Details keine Erwähnung finden. Zudem bleiben einige Punkte unklar oder gar widersprüchlich.
+
+Kriterien für den weiteren Verlauf legen die Autor*innen oft nicht oder erst im Nachhinein fest. Wenngleich die Ergebnisse hierdurch vermutlich nicht besonders stark verfälscht wurden, sollte derartige Willkür dennoch vermieden werden.
+
+Die Ergebnisse werden mit einer breiten Palette an Metriken erreicht, was ihre Aussagekraft verstärkt. Insbesondere die Ergebnisse bezüglich des Halluzinationsrisikos werden durch eine menschliche Evaluation bestätigt und ausdifferenziert. Die Wahl der Sprachmodellierungsmetrik ist aber fragwürdig. Außerdem fehlt eine Betrachtung des Schweregrades von Halluzinationen.
+
+Die Ergebnisse liefern einen interessanten Einblick in die Faktoren, die Halluzinationsrisiken in der automatischen Zusammenfassung bedingen. Auch stützt das Paper die Ergebnisse anderer Studien und erweitert diese.
+
+
+\end{multicols}
+
+
+\newpage
+
+\bibliographystyle{acm}
+\bibliography{sample}
+
+\end{document}
+
