@@ -2,10 +2,12 @@
 
 % Language setting
 \usepackage[german]{babel}
+\usepackage{tabularx}
 \usepackage{multicol}
 \usepackage{multirow}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage[toc,page]{appendix}
 
 % Set page size and margins
 % Replace `letterpaper' with `a4paper' for UK/EU standard size
@@ -187,13 +189,13 @@ Die Autor*innen motivieren die Arbeit, indem sie die Relevanz von Halluzinatione
 Das Verhältnis zwischen Halluzinationen und Pruning sei jedoch noch nicht erforscht worden, weshalb sich das Paper der Frage widmet: „Treten Halluzinationen in LLMs nach dem Pruning mehr oder weniger auf?“ \cite{chrysostomou_investigating_2024}
 
 \subsection{Methoden}
-Die Studie wurde in vier Segmenten durchgeführt. Teile des Versuchsaufbaus einiger Segmente hängen von den Ergebnissen der vorherigen ab. In diesen Fällen werden hier die relevanten Ergebnisse vorweggenommen.
+Die Studie wurde in vier Segmenten durchgeführt. Teile des Versuchsaufbaus einiger Segmente hängen von den Ergebnissen der vorherigen ab. In diesen Fällen werden hier die relevanten Ergebnisse vorweggenommen \cite{chrysostomou_investigating_2024}.
 
-Es werden initial sieben anweisungsoptimierte LLMs betrachtet: Llama-2 7B, 13B und 70B, Mistral 7B, Falcon 7B sowie OPT-IML 1.3B und 30B. Jeweils werden die Pruning-Methoden Wanda \cite{sun_simple_2024} und \mbox{SparseGPT} \cite{frantar_sparsegpt_2023} verwendet. Magnitude-Pruning dient als Baseline. Es wird dabei sowohl unstrukturiertes 50-\%-Pruning als auch semistrukturiertes 2:4-Pruning \cite{mishra_accelerating_2021} betrachtet.
+Es werden initial sieben anweisungsoptimierte LLMs betrachtet: Llama-2 7B, 13B und 70B, Mistral 7B, Falcon 7B sowie OPT-IML 1.3B und 30B. Jeweils werden die Pruning-Methoden Wanda \cite{sun_simple_2024} und \mbox{SparseGPT} \cite{frantar_sparsegpt_2023} verwendet. Magnitude-Pruning dient als Baseline. Es wird dabei sowohl unstrukturiertes 50-\%-Pruning als auch semistrukturiertes 2:4-Pruning \cite{mishra_accelerating_2021} betrachtet \cite{chrysostomou_investigating_2024}.
 
-Für die Zusammenfassungsaufgaben werden 5 Zusammenfassungsdatensätze verwendet: FactCC \cite{kryscinski_evaluating_2019}, Polytope \cite{huang_what_2020} und SummEval \cite{fabbri_summeval_2021}, welche Teilmengen des CNN/DailyMail-Datensatzes sind \cite{nallapati_abstractive_2016}, Legal Contracts \cite{manor_plain_2019} und RCT (Randomized Control Trials) \cite{wallace_generating_2021}. Es werden jeweils die Testdatensätze verwendet. RCT wurde außerdem gefiltert, um eine eindeutige Zuordnung von Originaltext und Zusammenfassung zu garantieren.
+Für die Zusammenfassungsaufgaben werden 5 Zusammenfassungsdatensätze verwendet: FactCC \cite{kryscinski_evaluating_2019}, Polytope \cite{huang_what_2020} und SummEval \cite{fabbri_summeval_2021}, welche Teilmengen des CNN/DailyMail-Datensatzes sind \cite{nallapati_abstractive_2016}, Legal Contracts \cite{manor_plain_2019} und RCT (Randomized Control Trials) \cite{wallace_generating_2021}. Es werden jeweils die Testdatensätze verwendet. RCT wurde außerdem gefiltert, um eine eindeutige Zuordnung von Originaltext und Zusammenfassung zu garantieren \cite{chrysostomou_investigating_2024}.
 
-Außerdem werden jeweils drei verschiedene Prompts für Zusammenfassungsaufgaben verwendet. Von den Ergebniswerten der resultierenden drei Zusammenfassungen wird der Durchschnitt betrachtet.
+Außerdem werden jeweils drei verschiedene Prompts für Zusammenfassungsaufgaben verwendet. Von den Ergebniswerten der resultierenden drei Zusammenfassungen wird der Durchschnitt betrachtet \cite{chrysostomou_investigating_2024}.
 
 \subsubsection{Sprachmodellierungsqualität}
 Das Paper nutzt Perplexity \cite{frantar_sparsegpt_2023} als Metrik für die Sprachmodellierung. Eine niedrigere Perplexity ist besser. Um die Perplexity zu messen, wird ein Datensatz benötigt. Hier wird der WikiText-Testdatensatz \cite{merity_pointer_2016} verwendet. 
@@ -253,23 +255,23 @@ Das Halluzinationsrisikoverhältnis (Hallucination Risk Ratio, HRR) liegt in bei
 \subsubsection{Menschliche Auswertung des \\
 Halluzinationsrisikos}
 
-Beide Modelle halluzinieren nach dem Pruning weniger. Llama-2 7B halluziniere vor dem Pruning in 31 von 100 Zusammenfassungen, nach dem Pruning in 14. Mistral 7B halluziniere vor dem Pruning in 12 Zusammenfassungen, nach dem Pruning in 10. Dass der Unterschied bei Llama-2 7B größer ist, entspricht den Ergebnissen der automatischen Auswertung. Die Übereinstimmung ist mit 0,82 bzw. 0,87 (fast) vollkommen.
+Beide Modelle halluzinieren nach dem Pruning weniger. Llama-2 7B halluziniere vor dem Pruning in 31 von 100 Zusammenfassungen, nach dem Pruning in 14. Mistral 7B halluziniere vor dem Pruning in 12 Zusammenfassungen, nach dem Pruning in 10. Dass der Unterschied bei Llama-2 7B größer ist, entspricht den Ergebnissen der automatischen Auswertung. Die Übereinstimmung ist mit 0,82 bzw. 0,87 (fast) vollkommen \cite{chrysostomou_investigating_2024}.
 
-Beide Modelle lassen nach dem Pruning etwas mehr wichtige Informationen aus und wiederholen etwas mehr Informationen. Die Übereinstimmung ist mit 0,61 bis 0,67 beachtlich.
+Beide Modelle lassen nach dem Pruning etwas mehr wichtige Informationen aus und wiederholen etwas mehr Informationen. Die Übereinstimmung ist mit 0,61 bis 0,67 beachtlich \cite{chrysostomou_investigating_2024}.
 
-Die Zusammenfassungen der ursprünglichen Modelle kommen den Originaltexten semantisch näher als die der Modelle nach dem Pruning. Hierbei ist die Übereinstimmung mit 0,53 bzw. 0,59 moderat. 
+Die Zusammenfassungen der ursprünglichen Modelle kommen den Originaltexten semantisch näher als die der Modelle nach dem Pruning. Hierbei ist die Übereinstimmung mit 0,53 bzw. 0,59 moderat \cite{chrysostomou_investigating_2024}. 
 
 \subsection{Analyse der Ergebnisse}
 
-Die Autor*innen untersuchen die Hypothese, dass das niedrigere Halluzinationsrisiko nach dem Pruning mit einer höheren lexikalischen Ähnlichkeit zwischen der generierten Zusammenfassung und dem Originaldokument zusammenhängt.
+Die Autor*innen untersuchen die Hypothese, dass das niedrigere Halluzinationsrisiko nach dem Pruning mit einer höheren lexikalischen Ähnlichkeit zwischen der generierten Zusammenfassung und dem Originaldokument zusammenhängt \cite{chrysostomou_investigating_2024}.
 
 \subsubsection{Einfluss von Sparsity auf Halluzinationsrisiko}
 
-Bei fünf verschiedenen Sparsity-Werten zwischen 0 und 50 \% im Abstand von 10 \% wird für alle Modelle das HRR sowie mit ROUGE-1/2/L die lexikalische und mit BERTScore die semantische Ähnlichkeit zum Originaltext ausgewertet. Die Ergebnisse sind in Abbildung \ref{fig:across_sparsity_results_overall} dargestellt. Es ist ersichtlich, dass die semantische Ähnlichkeit sich bei steigender Sparsity kaum ändert, während die lexikalische Ähnlichkeit weit über das Ausgangsniveau (0 \% Sparsity) steigt. Bei einigen Modellen steigt sie erst, nachdem sie bei niedrigeren Sparsity-Stufen etwas sinkt. Das Halluzinationsrisiko steigt umgekehrt in manchen Fällen kurz, um dann weit unter das Ausgangsniveau zu sinken.
+Bei fünf verschiedenen Sparsity-Werten zwischen 0 und 50 \% im Abstand von 10 \% wird für alle Modelle das HRR sowie mit ROUGE-1/2/L die lexikalische und mit BERTScore die semantische Ähnlichkeit zum Originaltext ausgewertet. Die Ergebnisse sind in Abbildung \ref{fig:across_sparsity_results_overall} dargestellt. Es ist ersichtlich, dass die semantische Ähnlichkeit sich bei steigender Sparsity kaum ändert, während die lexikalische Ähnlichkeit weit über das Ausgangsniveau (0 \% Sparsity) steigt. Bei einigen Modellen steigt sie erst, nachdem sie bei niedrigeren Sparsity-Stufen etwas sinkt. Das Halluzinationsrisiko steigt umgekehrt in manchen Fällen kurz, um dann weit unter das Ausgangsniveau zu sinken \cite{chrysostomou_investigating_2024}.
 
 \subsubsection{Korrelation lexikalischer Ähnlichkeit mit Halluzinationsrisiko}
 
-Um die scheinbare Beziehung zu untersuchen, verwenden die Autor*innen den Korrelationskoeffizienten nach Bravais-Pearson. Diesen berechnen sie zwischen dem Halluzinationsrisiko und jeder der ROUGE-Metriken. Hierbei liegt für fast alle Modelle und alle ROUGE-Metriken eine starke signifikante negative Korrelation vor.
+Um die scheinbare Beziehung zu untersuchen, verwenden die Autor*innen den Korrelationskoeffizienten nach Bravais-Pearson. Diesen berechnen sie zwischen dem Halluzinationsrisiko und jeder der ROUGE-Metriken. Hierbei liegt für fast alle Modelle und alle ROUGE-Metriken eine starke signifikante negative Korrelation vor \cite{chrysostomou_investigating_2024}.
 
 \section{Diskussion}
 \subsection{Transparenz und Reproduzierbarkeit}
@@ -321,7 +323,7 @@ Zu den Annotator*innen geben die Autor*innen wenig preis. Es wird lediglich erw�
 
 In dem Paper werden Kriterien für das weitere Vorgehen im Allgemeinen nicht explizit vorab festgelegt. Das ist besonders relevant, da die Autor*innen in Schritten vorgehen. Auf Basis der Ergebnisse in der Sprachmodellierungsqualität werden leistungsschwächere Modelle und Pruning-Methoden aussortiert. Ein fester Schwellenwert hierfür wird aber nicht geliefert. Diese nachträgliche Festlegung der Kriterien kann dazu führen, dass Biases der Forschenden die Ergebnisse verzerren.
 
-In der menschlichen Auswertung werden nur zwei Modelle betrachtet: Llama-2 7B und Mistral 7B. Dies wird folgendermaßen begründet:
+In der menschlichen Auswertung werden nur zwei Modelle betrachtet: Llama-2 7B und Mistral 7B. Dies wird folgendermaßen begründet \cite{chrysostomou_investigating_2024}:
 
 \begin{quote}
     [W]e use summaries generated by the pair that benefited the most (Llama-2 7B) and the least (Mistral 7B) in terms of hallucination risk (i.e., the largest and smallest improvements in [the table showing hallucination risk ratios])
@@ -346,7 +348,7 @@ Llama-2 70B & \underline{0,8725} & 0,63   & 1,0    & 0,8011 & 0,63   & 0,95   \\
 OPT-IML 30B & 0,8708 & \underline{0,77}   & 1,0    & \underline{0,8522} & \underline{0,8}    & 0,91   \\
  Mistral 7B & 0,8675 & 0,68   & \textbf{0,96}   & 0,8311 & 0,76   & 0,95   \\
 \end{tabular}
-\caption{Kennwerte der Halluzinationsrisikoverhältnisse nach Modell. Werte unter null bedeuten, dass das Modell nach dem Pruning weniger halluziniert. Die kleinsten Werte jeder Spalte, d. h. diejenigen, die die größte Verbesserung darstellen, sind \textbf{fett gedruckt}. Die größten Werte jeder Spalte, d. h. diejenigen, die die kleinste Verbesserung bzw. eine Verschlechterung darstellen, sind \underline{unterstrichen}.}
+\caption{Kennwerte der Halluzinationsrisikoverhältnisse nach Modell (Daten basierend auf \cite{chrysostomou_investigating_2024}). Werte unter null bedeuten, dass das Modell nach dem Pruning weniger halluziniert. Die kleinsten Werte jeder Spalte, d. h. diejenigen, die die größte Verbesserung darstellen, sind \textbf{fett gedruckt}. Die größten Werte jeder Spalte, d. h. diejenigen, die die kleinste Verbesserung bzw. eine Verschlechterung darstellen, sind \underline{unterstrichen}.}
 \label{tab:significantvalueshrr}
 \end{table*}
 
@@ -364,10 +366,6 @@ Die Wahl der Metriken für die Zusammenfassungsqualität ist sinnvoll. Mit ROUGE
 Zur Messung des Halluzinationsrisikos werden mit HaRiM$^+$ und SummaC Metriken aus verschiedenen Kategorien (Textgenerierung und Entailment) gewählt, wodurch eventuelle Schwächen der Metriken kompensiert werden. Die hier verbleibenden Lücken werden durch die menschliche Auswertung gefüllt. Diese ist trotz der kleinen Sample-Größe in den Fragen der Halluzinationen, Auslassungen und Wiederholungen sehr aussagekräftig, da in diesen Fragen eine hohe oder (fast) vollkommene Übereinstimmung gemessen wird. Allerdings werden Halluzinationen hier nicht nach Schweregrad unterschieden. Ob die generierten Halluzinationen einen großen Einfluss auf die Verwendbarkeit der Zusammenfassungen haben, ist also nicht klar. Gleichzeitig stellt sich auch die Frage der Fairness, welche ebenfalls nicht behandelt wurde. Diese Frage wurde allerdings im Jahre 2025 von Huang et al. \cite{huang_less_2025} untersucht.
 
 Die Verwendung von Perplexity, um die Sprachmodellierung verschiedener Modelle zu vergleichen, ist zudem fragwürdig. Der Perplexity-Score hängt direkt von der Vokabulargröße eines Modells ab, weshalb er für mehrere Modelle mit verschiedenen Vokabulargrößen möglicherweise nicht geeignet ist, die Sprachmodellierungsfähigkeiten zu vergleichen \cite{luitel_can_2025}. 
-
-\subsection{Signifikanz der Ergebnisse}
-
-Die vorgenommene Studie ist durchaus sinnvoll motiviert, da eine hypothetische Erhöhung des Halluzinationsrisikos nach dem Pruning einen weiteren Nachteil der Modellkompression demonstriert hätte. Die tatsächliche Verringerung des Halluzinationsrisikos ist dagegen weniger interessant. Zwar offenbart diese Erkenntnis, dass sich um verschlechterte Halluzinationsrisiken durch Pruning nicht gesorgt werden muss, allerdings sind Halluzinationen nicht die Motivation für das Pruning von LLMs. Des Weiteren gehen diese verringerten Halluzinationsrisiken potenziell zu Lasten einer geringeren semantischen Übereinstimmung mit dem Originaltext. Dennoch erweitert das Ergebnis des Papers das Verständnis dessen, inwiefern sich das Maß, in dem sich Zusammenfassungen auf den Originaltext stützen, auf Halluzinationsrisiken auswirkt. Außerdem unterstreicht es die Ergebnisse von Lin et al. \cite{lin_truthfulqa_2022}, dass größere Modelle mehr halluzinieren. Es suggeriert auch, dass diese Ergebnisse nicht nur auf das Beantworten von Fragen, sondern auch auf Zusammenfassungsaufgaben zutreffen könnten.
 
 
 \begin{table*}[!t]
@@ -410,6 +408,10 @@ Die vorgenommene Studie ist durchaus sinnvoll motiviert, da eine hypothetische E
     \label{tab:generation_performance_main}
 \end{table*}
 
+\subsection{Signifikanz der Ergebnisse}
+
+Die vorgenommene Studie ist durchaus sinnvoll motiviert, da eine hypothetische Erhöhung des Halluzinationsrisikos nach dem Pruning einen weiteren Nachteil der Modellkompression demonstriert hätte. Die tatsächliche Verringerung des Halluzinationsrisikos ist dagegen weniger interessant. Zwar offenbart diese Erkenntnis, dass sich um verschlechterte Halluzinationsrisiken durch Pruning nicht gesorgt werden muss, allerdings sind Halluzinationen nicht die Motivation für das Pruning von LLMs. Des Weiteren gehen diese verringerten Halluzinationsrisiken potenziell zu Lasten einer geringeren semantischen Übereinstimmung mit dem Originaltext. Dennoch erweitert das Ergebnis des Papers das Verständnis dessen, inwiefern sich das Maß, in dem sich Zusammenfassungen auf den Originaltext stützen, auf Halluzinationsrisiken auswirkt. Außerdem unterstreicht es die Ergebnisse von Lin et al. \cite{lin_truthfulqa_2022}, dass größere Modelle mehr halluzinieren. Es suggeriert auch, dass diese Ergebnisse nicht nur auf das Beantworten von Fragen, sondern auch auf Zusammenfassungsaufgaben zutreffen könnten.
+
 
 \section{Zusammenfassung}
 
@@ -431,6 +433,37 @@ Die Ergebnisse liefern einen interessanten Einblick in die Faktoren, die Halluzi
 
 \bibliographystyle{acm}
 \bibliography{sample}
+
+\begin{appendices}
+
+\section{Verwendung generativer KI}
+% \begin{tabular*}{l||l|l}
+%     KI-Tool & Genutzt für & Wann  \\
+%     \hline \hline
+%     Lumo AI & Prüfen meines Verständnisses von Literatur; Impulse zu verwandten Themen finden & Bei der Recherche zu Related Work, speziell Metriken und Pruningmethoden \\
+%     \hline
+%     DeepL & Übersetzung englischer 
+% \end{tabular*}
+
+\renewcommand{\tabularxcolumn}[1]{m{#1}} 
+\begin{tabularx}{\textwidth}{c|X|X}
+KI-Tool & Genutzt für & Wann  \\
+ \hline \hline
+ Lumo AI & Prüfen meines Verständnisses von Literatur; Impulse zu verwandten Themen finden & Bei der Recherche zu Related Work, speziell Metriken und Pruning-Methoden \\
+ \hline
+ Lumo AI & \LaTeX-Formattierungshilfen & Für diese Tabelle \\
+ \hline
+ DeepL & Präzise Übersetzungen englischer Fachbegriffe finden & Für Related Work sowie die Wiedergabe des Papers \\
+\hline
+\makecell[l]{
+LanguageTool-Instanz \\
+von \href{https://adminforge.de}{\texttt{adminforge.de}}
+} & Rechtschreibprüfung & Gesamte Arbeit \\
+\hline
+QuillBot & Rechtschreibprüfung & Gesamte Arbeit \\
+\end{tabularx} 
+
+\end{appendices}
 
 \end{document}
 
